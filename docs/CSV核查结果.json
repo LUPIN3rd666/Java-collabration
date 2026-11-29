@@ -1,0 +1,92 @@
+[
+  {
+    "result": "PASS",
+    "directory": "C:\\Users\\Kaito\\Desktop\\java小组作业\\exports\\run-20261129-220143-63ade1c4",
+    "orders": 10671,
+    "trades": 792,
+    "turnover": "3690366.81",
+    "accounts": 9,
+    "ranked_accounts": 8,
+    "market_cash": "5500000.00",
+    "shares_per_symbol": {
+      "AAPL": 20000,
+      "GOOGL": 20000,
+      "TSLA": 20000
+    },
+    "winner": "A4",
+    "checks": [
+      "amounts",
+      "resting_order_price",
+      "fills",
+      "cash_replay",
+      "holdings_replay",
+      "no_self_trade",
+      "no_negative_assets",
+      "zero_frozen_at_end",
+      "conservation",
+      "equity",
+      "pnl",
+      "ranking"
+    ]
+  },
+  {
+    "result": "PASS",
+    "directory": "C:\\Users\\Kaito\\Desktop\\java小组作业\\exports\\run-20261129-220839-43233dc6",
+    "orders": 6249,
+    "trades": 475,
+    "turnover": "2134386.75",
+    "accounts": 9,
+    "ranked_accounts": 8,
+    "market_cash": "5500000.00",
+    "shares_per_symbol": {
+      "AAPL": 20000,
+      "GOOGL": 20000,
+      "TSLA": 20000
+    },
+    "winner": "A2",
+    "checks": [
+      "amounts",
+      "resting_order_price",
+      "fills",
+      "cash_replay",
+      "holdings_replay",
+      "no_self_trade",
+      "no_negative_assets",
+      "zero_frozen_at_end",
+      "conservation",
+      "equity",
+      "pnl",
+      "ranking"
+    ]
+  },
+  {
+    "result": "PASS",
+    "directory": "C:\\Users\\Kaito\\Desktop\\java小组作业\\exports\\run-20261129-221723-ff9e807b",
+    "orders": 5681,
+    "trades": 433,
+    "turnover": "1930699.38",
+    "accounts": 9,
+    "ranked_accounts": 8,
+    "market_cash": "5500000.00",
+    "shares_per_symbol": {
+      "AAPL": 20000,
+      "GOOGL": 20000,
+      "TSLA": 20000
+    },
+    "winner": "A4",
+    "checks": [
+      "amounts",
+      "resting_order_price",
+      "fills",
+      "cash_replay",
+      "holdings_replay",
+      "no_self_trade",
+      "no_negative_assets",
+      "zero_frozen_at_end",
+      "conservation",
+      "equity",
+      "pnl",
+      "ranking"
+    ]
+  }
+]

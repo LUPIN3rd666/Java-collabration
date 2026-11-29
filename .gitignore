@@ -1,0 +1,6 @@
+target/
+exports/
+.m2/
+*.log
+.idea/
+*.iml
