@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:id="root" fx:controller="com.trading.ui.javafx.view.MainController"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            styleClass="root-pane">
+    <top>
+        <fx:include fx:id="mainControl" source="MainControlView.fxml"/>
+    </top>
+
+    <center>
+        <SplitPane fx:id="mainSplit" dividerPositions="0.74" styleClass="main-split">
+            <items>
+                <TabPane fx:id="centerTabs" tabClosingPolicy="UNAVAILABLE" styleClass="main-tabs">
+                    <tabs>
+                        <Tab text="行情">
+                            <content>
+                                <fx:include fx:id="marketView" source="MarketView.fxml"/>
+                            </content>
+                        </Tab>
+                        <Tab text="手动交易">
+                            <content>
+                                <fx:include fx:id="tradingView" source="TradingView.fxml"/>
+                            </content>
+                        </Tab>
+                        <Tab text="排行榜">
+                            <content>
+                                <fx:include fx:id="leaderboardView" source="LeaderboardView.fxml"/>
+                            </content>
+                        </Tab>
+                        <Tab text="控制台">
+                            <content>
+                                <fx:include fx:id="controlView" source="ControlView.fxml"/>
+                            </content>
+                        </Tab>
+                    </tabs>
+                </TabPane>
+
+                <SplitPane fx:id="rightSplit" orientation="VERTICAL"
+                           dividerPositions="0.42" prefWidth="360" minWidth="320"
+                           styleClass="right-split">
+                    <items>
+                        <VBox fx:id="strategyHost" styleClass="right-rail">
+                            <fx:include fx:id="strategyConfig" source="StrategyConfigView.fxml"/>
+                        </VBox>
+                        <VBox fx:id="logHost" styleClass="right-rail">
+                            <fx:include fx:id="logView" source="LogView.fxml"/>
+                        </VBox>
+                    </items>
+                </SplitPane>
+            </items>
+        </SplitPane>
+    </center>
+
+    <bottom>
+        <HBox spacing="8" alignment="CENTER_LEFT" styleClass="status-bar">
+            <padding>
+                <Insets top="4" right="10" bottom="4" left="10"/>
+            </padding>
+            <Label fx:id="statusLabel" text="状态: 空闲"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="traceLabel" text="TraceId: -"/>
+        </HBox>
+    </bottom>
+</BorderPane>

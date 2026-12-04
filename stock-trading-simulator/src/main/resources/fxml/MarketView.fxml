@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:controller="com.trading.ui.javafx.view.MarketController"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      spacing="5" styleClass="view-pane">
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+
+    <FlowPane hgap="10" vgap="5" alignment="CENTER_LEFT" styleClass="chart-toolbar">
+        <Label text="标的"/>
+        <ComboBox fx:id="symbolCombo" prefWidth="110"/>
+        <Label text="周期"/>
+        <ComboBox fx:id="periodCombo" prefWidth="90"/>
+        <Button fx:id="lineButton" text="分时" onAction="#onShowLine"/>
+        <Button fx:id="candleButton" text="K线" onAction="#onShowCandle"/>
+        <Label fx:id="priceLabel" text="-" styleClass="chart-price"/>
+        <Label fx:id="changeLabel" text="-" styleClass="chart-change"/>
+        <Label fx:id="bandLabel" text="" styleClass="muted"/>
+        <CheckBox fx:id="ma5Check" text="MA5" styleClass="ma5-check"/>
+        <CheckBox fx:id="ma10Check" text="MA10" styleClass="ma10-check"/>
+        <CheckBox fx:id="ma20Check" text="MA20" styleClass="ma20-check"/>
+        <CheckBox fx:id="macdCheck" text="MACD" styleClass="macd-check"/>
+        <Label text="滚轮缩放 · 拖拽平移 · 双击复位" styleClass="muted"/>
+    </FlowPane>
+
+    <SplitPane dividerPositions="0.76" VBox.vgrow="ALWAYS">
+        <items>
+            <VBox spacing="2" minWidth="0">
+                <Label fx:id="marketTitleLabel" text="行情主图"
+                       styleClass="chart-title"/>
+
+                <StackPane fx:id="pricePane" VBox.vgrow="ALWAYS"
+                           minHeight="120" styleClass="chart-pane">
+                    <Canvas fx:id="priceCanvas"/>
+                    <Label fx:id="tooltipLabel" text="" visible="false"
+                           mouseTransparent="true" wrapText="true"
+                           StackPane.alignment="TOP_LEFT"
+                           styleClass="chart-tooltip"/>
+                </StackPane>
+
+                <Separator styleClass="chart-separator"/>
+
+                <HBox spacing="8" alignment="CENTER_LEFT" styleClass="chart-section-header">
+                    <Label fx:id="volumeTitleLabel" text="成交量 VOL"
+                           styleClass="chart-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="volumeToggleButton" text="收起"
+                            onAction="#onToggleVolume" styleClass="link-button"/>
+                </HBox>
+                <StackPane fx:id="volumePane" prefHeight="88" minHeight="60"
+                           styleClass="chart-pane">
+                    <Canvas fx:id="volumeCanvas"/>
+                </StackPane>
+
+                <Separator styleClass="chart-separator"/>
+
+                <VBox fx:id="macdSection" spacing="2" visible="false" managed="false">
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="chart-section-header">
+                        <Label fx:id="macdTitleLabel" text="MACD"
+                               styleClass="chart-title"/>
+                        <Label text="DIF" styleClass="macd-dif-legend"/>
+                        <Label text="DEA" styleClass="macd-dea-legend"/>
+                        <Label text="HIST" styleClass="muted"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="macdToggleButton" text="收起"
+                                onAction="#onToggleMacd" styleClass="link-button"/>
+                    </HBox>
+                    <StackPane fx:id="macdPane" prefHeight="96" minHeight="60"
+                               styleClass="chart-pane">
+                        <Canvas fx:id="macdCanvas"/>
+                    </StackPane>
+                </VBox>
+
+                <Separator styleClass="chart-separator"/>
+
+                <HBox spacing="8" alignment="CENTER_LEFT" styleClass="chart-section-header">
+                    <Label fx:id="equityTitleLabel" text="Agent 资产净值"
+                           styleClass="chart-title"/>
+                    <ComboBox fx:id="equityTraderCombo" prefWidth="180"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="equityToggleButton" text="收起"
+                            onAction="#onToggleEquity" styleClass="link-button"/>
+                </HBox>
+                <StackPane fx:id="equityPane" prefHeight="96" minHeight="60"
+                           styleClass="chart-pane">
+                    <Canvas fx:id="equityCanvas"/>
+                </StackPane>
+            </VBox>
+
+            <VBox spacing="6" prefWidth="300" minWidth="240" maxWidth="360"
+                  SplitPane.resizableWithParent="false" styleClass="depth-panel">
+                <padding>
+                    <Insets top="4" right="4" bottom="4" left="6"/>
+                </padding>
+                <Label text="盘口深度（买五 / 卖五）" styleClass="section-title"/>
+                <StackPane fx:id="depthPane" VBox.vgrow="ALWAYS">
+                    <Canvas fx:id="depthCanvas"/>
+                </StackPane>
+                <Label text="十字光标提示当前 Bar 的 OHLCV" styleClass="muted" wrapText="true"/>
+            </VBox>
+        </items>
+    </SplitPane>
+</VBox>

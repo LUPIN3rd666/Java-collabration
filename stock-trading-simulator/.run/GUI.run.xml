@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="GUI" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.trading.ui.javafx.GuiLauncher" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <module name="stock-trading-simulator" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
