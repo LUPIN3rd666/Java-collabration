@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="root" fx:controller="com.trading.ui.javafx.view.LogController"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      spacing="6" styleClass="log-panel">
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+
+    <HBox spacing="6" alignment="CENTER_LEFT">
+        <Label text="成交记录 / 运行日志" minWidth="120" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="showLogButton" text="隐藏"/>
+    </HBox>
+
+    <TabPane fx:id="panelTabs" VBox.vgrow="ALWAYS"
+             tabClosingPolicy="UNAVAILABLE" styleClass="log-tabs">
+        <tabs>
+            <Tab text="成交记录">
+                <content>
+                    <VBox spacing="6">
+                        <HBox spacing="6" alignment="CENTER_LEFT">
+                            <ComboBox fx:id="tradeSymbolCombo" prefWidth="100"/>
+                            <ComboBox fx:id="tradeAgentCombo" prefWidth="105"/>
+                            <ComboBox fx:id="tradeDateCombo" prefWidth="105"/>
+                            <Label fx:id="tradeCountLabel" text="共 0 条"
+                                   styleClass="muted"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="exportTradesButton" text="导出 CSV"/>
+                        </HBox>
+                        <TableView fx:id="tradeTable" VBox.vgrow="ALWAYS"
+                                   styleClass="trade-table"/>
+                    </VBox>
+                </content>
+            </Tab>
+            <Tab text="运行日志">
+                <content>
+                    <VBox spacing="6">
+                        <HBox spacing="6" alignment="CENTER_LEFT">
+                            <TextField fx:id="searchField" promptText="关键词搜索"
+                                       HBox.hgrow="ALWAYS"/>
+                            <ComboBox fx:id="categoryCombo" prefWidth="100"/>
+                            <ComboBox fx:id="levelCombo" prefWidth="86"/>
+                            <Button fx:id="exportButton" text="导出"/>
+                        </HBox>
+                        <ListView fx:id="logList" VBox.vgrow="ALWAYS"
+                                  styleClass="log-list"/>
+                    </VBox>
+                </content>
+            </Tab>
+        </tabs>
+    </TabPane>
+</VBox>
