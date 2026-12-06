@@ -6,7 +6,7 @@ import static edu.course.market.Market.*;
 
 /** 所有可变字段只允许在 MatchingEngine 的同一把锁内访问。cash/holdings 包含冻结部分。 */
 final class Account {
-    final Seed seed;
+    Seed seed;
     BigDecimal cash, frozen = BigDecimal.ZERO;
     final Map<String,Integer> holdings = new LinkedHashMap<>(), reserved = new HashMap<>();
     Account(Seed seed, Set<String> symbols) {

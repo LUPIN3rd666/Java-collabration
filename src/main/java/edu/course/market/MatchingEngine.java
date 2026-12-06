@@ -50,6 +50,10 @@ public final class MatchingEngine {
     private Account account(String id) {
         Account a = accounts.get(id); if(a==null) throw new IllegalArgumentException("账户不存在"); return a;
     }
+    synchronized void activateDeepSeek() {
+        Account a=account("D1");
+        a.seed=new Seed("D1","DeepSeek 交易者",Kind.DEEPSEEK,a.seed.cash(),a.seed.holdings());
+    }
     private boolean active(Order o) { return !o.cancelled && o.remaining > 0; }
 
     /** 严格按对手方挂单价格成交；一次提交的全部结算构成原子操作。 */
@@ -57,34 +61,49 @@ public final class MatchingEngine {
         requireRunning();
         if(raw==null || raw.side()==null || !books.containsKey(raw.symbol())) throw new IllegalArgumentException("股票或买卖方向无效");
         if(raw.quantity()<=0 || raw.quantity()>1_000_000) throw new IllegalArgumentException("数量须为 1 至 1000000 的整数");
-        Request r = new Request(raw.account(),raw.symbol(),raw.side(),money(raw.price()),raw.quantity());
+        if(raw.type()==null) throw new IllegalArgumentException("请选择订单类型");
+        boolean market=raw.type()==OrderType.MARKET;
+        if(market && raw.price()!=null) throw new IllegalArgumentException("市价单不填写限价");
+        Request r = market ? raw : new Request(raw.account(),raw.symbol(),raw.side(),money(raw.price()),raw.quantity());
         Account a=account(r.account());
-        BigDecimal reservation=r.price().multiply(BigDecimal.valueOf(r.quantity()));
+        BigDecimal reservation=market ? BigDecimal.ZERO : r.price().multiply(BigDecimal.valueOf(r.quantity()));
         if(r.side()==Side.BUY && a.cash.subtract(a.frozen).compareTo(reservation)<0) throw new IllegalArgumentException("可用资金不足（其他挂单已冻结资金）");
-        if(r.side()==Side.SELL && a.available(r.symbol())<r.quantity()) throw new IllegalArgumentException("可用股票不足（不能卖空或重复使用冻结股票）");
+        if(!market && r.side()==Side.SELL && a.available(r.symbol())<r.quantity()) throw new IllegalArgumentException("可用股票不足（不能卖空或重复使用冻结股票）");
         // 提前检查整数容量，确保结算阶段不发生溢出而留下半笔交易。
         if(r.side()==Side.BUY) {
             long pending = orders.values().stream().filter(o -> active(o) && o.request.account().equals(r.account()) && o.request.symbol().equals(r.symbol()) && o.request.side()==Side.BUY).mapToLong(o -> o.remaining).sum();
             if((long)a.holdings.get(r.symbol())+pending+r.quantity()>Integer.MAX_VALUE) throw new IllegalArgumentException("持仓数量超出整数上限");
             a.frozen=a.frozen.add(reservation);
-        } else a.reserved.merge(r.symbol(),r.quantity(),Integer::sum);
+        } else if(!market) a.reserved.merge(r.symbol(),r.quantity(),Integer::sum);
         Order incoming=new Order(++sequence,r); orders.put(incoming.id,incoming);
         OrderBook book=books.get(r.symbol());
         PriorityQueue<Order> opposite=book.queue(r.side()==Side.BUY ? Side.SELL : Side.BUY);
         while(incoming.remaining>0 && !opposite.isEmpty()) {
             Order resting=opposite.peek();
-            int cmp=r.price().compareTo(resting.request.price());
+            int cmp=market ? 0 : r.price().compareTo(resting.request.price());
             if(r.side()==Side.BUY ? cmp<0 : cmp>0) break;
             // 演示约定：遇到自己的可成交挂单，撤销旧单后继续，绝不自成交。
             if(resting.request.account().equals(r.account())) { release(resting); continue; }
             int quantity=Math.min(incoming.remaining,resting.remaining);
+            // 市价单从未冻结，仅可动用此刻可用的资产。逐档按实际价格计算可成交股数。
+            if(market) {
+                int available=r.side()==Side.SELL ? a.available(r.symbol()) : a.cash.subtract(a.frozen)
+                        .divideToIntegralValue(resting.request.price()).min(BigDecimal.valueOf(quantity)).intValueExact();
+                quantity=Math.min(quantity,available);
+                if(quantity==0) { incoming.reason=r.side()==Side.BUY ? "可用资金不足" : "可用股票不足"; break; }
+            }
             Order buy=r.side()==Side.BUY ? incoming : resting;
             Order sell=r.side()==Side.SELL ? incoming : resting;
             settle(buy,sell,resting.request.price(),quantity);
             incoming.remaining-=quantity; resting.remaining-=quantity;
             if(resting.remaining==0) opposite.remove();
         }
-        if(incoming.remaining>0) book.queue(r.side()).add(incoming);
+        if(incoming.remaining>0) {
+            if(market) {
+                incoming.cancelled=true;
+                if(incoming.reason.isEmpty()) incoming.reason="对手盘不足";
+            } else book.queue(r.side()).add(incoming);
+        }
         return incoming.view();
     }
     private void settle(Order buy, Order sell, BigDecimal price, int quantity) {
@@ -92,10 +111,10 @@ public final class MatchingEngine {
         String symbol=buy.request.symbol();
         BigDecimal amount=price.multiply(BigDecimal.valueOf(quantity));
         // 解冻的是买方限价金额；扣除的是实际成交额，差额自然回到可用现金。
-        buyer.frozen=buyer.frozen.subtract(buy.request.price().multiply(BigDecimal.valueOf(quantity)));
+        if(buy.request.type()==OrderType.LIMIT) buyer.frozen=buyer.frozen.subtract(buy.request.price().multiply(BigDecimal.valueOf(quantity)));
         buyer.cash=buyer.cash.subtract(amount); seller.cash=seller.cash.add(amount);
         buyer.holdings.merge(symbol,quantity,Integer::sum);
-        seller.holdings.merge(symbol,-quantity,Integer::sum); seller.reserved.merge(symbol,-quantity,Integer::sum);
+        seller.holdings.merge(symbol,-quantity,Integer::sum); if(sell.request.type()==OrderType.LIMIT) seller.reserved.merge(symbol,-quantity,Integer::sum);
         prices.put(symbol,price);
         trades.add(new Trade(trades.size()+1L,symbol,buy.request.account(),sell.request.account(),buy.id,sell.id,price,quantity,Instant.now()));
     }
@@ -112,6 +131,7 @@ public final class MatchingEngine {
         else a.reserved.merge(o.request.symbol(),-o.remaining,Integer::sum);
         books.get(o.request.symbol()).queue(o.request.side()).remove(o); o.cancelled=true;
     }
+    synchronized List<AccountView> accountViews() { return accounts.values().stream().map(this::view).toList(); }
     public synchronized Snapshot snapshot() {
         List<AccountView> views=new ArrayList<>();
         for(Account a:accounts.values()) views.add(view(a));

@@ -43,7 +43,9 @@ def audit(folder):
         assert buy['symbol'] == sell['symbol'] == symbol
         resting = min((buy, sell), key=lambda o: int(o['sequence']))
         assert price == Decimal(resting['limit_price']), '未使用对手方挂单价格'
-        assert Decimal(sell['limit_price']) <= price <= Decimal(buy['limit_price'])
+        assert resting.get('order_type', 'LIMIT') == 'LIMIT'
+        if sell.get('order_type', 'LIMIT') == 'LIMIT': assert Decimal(sell['limit_price']) <= price
+        if buy.get('order_type', 'LIMIT') == 'LIMIT': assert price <= Decimal(buy['limit_price'])
         cash[buyer] -= amount
         cash[seller] += amount
         shares[buyer, symbol] += q
@@ -54,6 +56,8 @@ def audit(folder):
         last[symbol] = price
         turnover += amount
     for o in order_rows:
+        if o.get('order_type') == 'MARKET':
+            assert not o['limit_price'] and (o['status'] == 'FILLED' or o['cancel_reason'])
         assert int(o['filled']) == fills[o['order_id']]
         assert int(o['quantity']) == int(o['filled']) + int(o['remaining'])
         assert o['status'] in ('CANCELLED', 'FILLED'), '结束后仍有活跃订单'
@@ -83,7 +87,7 @@ def audit(folder):
             pnl = equity - Decimal(a['initial_cash'])
             rate = (pnl / Decimal(a['initial_cash'])).quantize(Decimal('.0000000001'), rounding=ROUND_HALF_UP)
             assert pnl == Decimal(a['pnl']) and rate == Decimal(a['return_rate'])
-            scores[account] = (rate, equity, pnl)
+            if a['type'] != 'RESERVE': scores[account] = (rate, equity, pnl)
         else:
             assert not a['pnl'] and not a['return_rate']
     expected = sorted(scores, key=lambda a: (-scores[a][0], a))

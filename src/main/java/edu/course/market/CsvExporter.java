@@ -11,7 +11,7 @@ import static edu.course.market.Market.*;
 
 /** 从同一结束快照导出全套结果；只有所有文件成功后才发布完整结果目录。 */
 public final class CsvExporter {
-    public Path export(Path base,Snapshot initial,Snapshot end,SimulationConfig config) throws IOException {
+    public Path export(Path base,Snapshot initial,Snapshot end,SimulationConfig config,Map<String,Performance.Score> scores,int calls) throws IOException {
         if(end.state()!=State.ENDED) throw new IllegalArgumentException("仅导出已结束模拟");
         Files.createDirectories(base);
         String name="run-"+LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))+"-"+UUID.randomUUID().toString().substring(0,8);
@@ -19,8 +19,8 @@ public final class CsvExporter {
         try {
             write(temporary.resolve("trades.csv"),"trade_id,symbol,buyer,seller,buy_order,sell_order,price,quantity,amount,time",
                     end.trades().stream().map(t->row(t.id(),t.symbol(),t.buyer(),t.seller(),t.buyOrder(),t.sellOrder(),t.price(),t.quantity(),t.amount(),t.time())).toList());
-            write(temporary.resolve("orders.csv"),"order_id,account,symbol,side,limit_price,quantity,remaining,filled,status,sequence,time",
-                    end.orders().stream().map(o->row(o.id(),o.account(),o.symbol(),o.side().name(),o.price(),o.quantity(),o.remaining(),o.quantity()-o.remaining(),o.status(),o.sequence(),o.time())).toList());
+            write(temporary.resolve("orders.csv"),"order_id,account,symbol,side,limit_price,quantity,remaining,filled,status,sequence,time,order_type,cancel_reason",
+                    end.orders().stream().map(o->row(o.id(),o.account(),o.symbol(),o.side().name(),o.price()==null?"":o.price(),o.quantity(),o.remaining(),o.quantity()-o.remaining(),o.status(),o.sequence(),o.time(),o.type().name(),o.reason())).toList());
             write(temporary.resolve("accounts.csv"),"account,name,type,initial_cash,cash,available_cash,frozen_cash,equity,pnl,return_rate",
                     end.accounts().stream().map(a->row(a.id(),a.name(),a.kind(),a.initialCash(),a.cash(),a.availableCash(),a.frozenCash(),a.equity(),a.kind()==Kind.LIQUIDITY?"":a.pnl(),a.kind()==Kind.LIQUIDITY?"":a.returnRate())).toList());
             List<String> positions=new ArrayList<>();
@@ -29,8 +29,16 @@ public final class CsvExporter {
             List<String> ranking=new ArrayList<>(); int rank=0;
             for(AccountView a:end.ranking()) ranking.add(row(++rank,a.id(),a.name(),a.kind(),a.equity(),a.pnl(),a.returnRate()));
             write(temporary.resolve("ranking.csv"),"rank,account,name,type,equity,pnl,return_rate",ranking);
+            List<String> metrics=new ArrayList<>();
+            for(var a:end.ranking()) {
+                var m=scores.get(a.id());
+                metrics.add(row(a.id(),a.kind(),m.drawdown(),m.winRate(),m.sharpe(),m.closedTrades(),m.returns()));
+            }
+            write(temporary.resolve("performance.csv"),"account,type,max_drawdown,win_rate,sharpe_5s,closed_trades,sampled_returns",metrics);
+            write(temporary.resolve("comparison.csv"),"type,accounts,mean_return",Performance.groups(end).stream()
+                    .map(g->row(g.kind(),g.count(),g.meanReturn())).toList());
             write(temporary.resolve("prices.csv"),"symbol,initial_price,last_price",end.prices().entrySet().stream().map(e->row(e.getKey(),initial.prices().get(e.getKey()),e.getValue())).toList());
-            Files.writeString(temporary.resolve("run.properties"),"seed="+config.seed()+"\nduration="+config.duration()+"\nspeed="+config.speed()+"\nliquidity.enabled="+config.liquidity()+"\nstrategy=LOCAL_RULES\nstate=ENDED\nreturn.rate.unit=ratio\nassumption=Finite liquidity account; pending teacher approval\n",StandardCharsets.UTF_8);
+            Files.writeString(temporary.resolve("run.properties"),"seed="+config.seed()+"\nduration="+config.duration()+"\nspeed="+config.speed()+"\nliquidity.enabled="+config.liquidity()+"\ndeepseek.requests="+calls+"\nperformance.interval.seconds=5\nstate=ENDED\nreturn.rate.unit=ratio\nassumption=Finite liquidity account; pending teacher approval\n",StandardCharsets.UTF_8);
             Files.writeString(temporary.resolve("COMPLETE.txt"),"全部 CSV 来源于同一结束快照；系统流动性账户纳入守恒，不参与排名。\n",StandardCharsets.UTF_8);
             Path destination=base.resolve(name);
             try { return Files.move(temporary,destination,StandardCopyOption.ATOMIC_MOVE); }
@@ -41,7 +49,7 @@ public final class CsvExporter {
         }
     }
     private static String row(Object... cells) {
-        return Arrays.stream(cells).map(c->{ String s=c instanceof BigDecimal b ? b.toPlainString() : String.valueOf(c); return "\""+s.replace("\"","\"\"")+"\""; }).reduce((a,b)->a+","+b).orElse("");
+        return Arrays.stream(cells).map(c->{ String s=c instanceof BigDecimal b ? b.toPlainString() : c==null?"":String.valueOf(c); return "\""+s.replace("\"","\"\"")+"\""; }).reduce((a,b)->a+","+b).orElse("");
     }
     private static void write(Path path,String header,List<String> rows) throws IOException {
         try(BufferedWriter w=Files.newBufferedWriter(path,StandardCharsets.UTF_8)) {
