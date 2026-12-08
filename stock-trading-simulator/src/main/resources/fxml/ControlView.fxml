@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:controller="com.trading.ui.javafx.view.ControlController"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      spacing="14" styleClass="view-pane">
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <Label text="上帝视角 / 外生事件" styleClass="section-title"/>
+    <Label text="事件只改参考价，挂单继续撮合；实际幅度会按涨跌停裁剪并以 appliedPercent 记录。"
+           styleClass="muted" wrapText="true"/>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="标的"/>
+        <ComboBox fx:id="symbolCombo" prefWidth="140"/>
+        <Label text="冲击幅度(%)"/>
+        <TextField fx:id="blackSwanPercentField" prefWidth="90"/>
+        <Button fx:id="blackSwanButton" text="注入黑天鹅" onAction="#onBlackSwan"
+                styleClass="danger-button"/>
+    </HBox>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="宏观冲击强度"/>
+        <Slider fx:id="macroSlider" min="-10" max="10" value="0"
+                showTickLabels="true" showTickMarks="true"
+                majorTickUnit="5" minorTickCount="4" prefWidth="360"/>
+        <Label fx:id="macroValueLabel" text="0.0%" styleClass="accent"/>
+        <Button fx:id="macroButton" text="应用宏观冲击" onAction="#onMacro"/>
+    </HBox>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="runParamsButton" text="运行参数..." onAction="#onRunParams"/>
+        <Button fx:id="poolSettingsButton" text="交易员池 / LLM 设置..."
+                onAction="#onPoolSettings" styleClass="primary-button"/>
+        <Button fx:id="llmProfileButton" text="LLM 个体配置..."
+                onAction="#onLlmProfiles"/>
+        <Label fx:id="infoLabel" text="" styleClass="muted"/>
+    </HBox>
+
+    <Label text="提示：黑天鹅 / 宏观冲击与策略执行都在后台线程提交，UI 不会直接调用撮合。"
+           styleClass="muted" wrapText="true"/>
+</VBox>

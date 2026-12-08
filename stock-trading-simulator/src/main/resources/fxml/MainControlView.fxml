@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
+
+<FlowPane fx:controller="com.trading.ui.javafx.view.MainControlController"
+          xmlns="http://javafx.com/javafx/21"
+          xmlns:fx="http://javafx.com/fxml/1"
+          hgap="12" vgap="6" alignment="CENTER_LEFT" styleClass="run-toolbar">
+    <padding>
+        <Insets top="8" right="10" bottom="8" left="10"/>
+    </padding>
+
+    <Button fx:id="startButton" text="启动 Run" onAction="#onStart"
+            styleClass="primary-button"/>
+    <Button fx:id="pauseButton" text="暂停" onAction="#onPause"/>
+    <Button fx:id="stopButton" text="终止当前 Run" onAction="#onStop"/>
+    <Button fx:id="resetButton" text="重置会话" onAction="#onReset"/>
+
+    <Separator orientation="VERTICAL"/>
+
+    <Label text="最大 Tick"/>
+    <TextField fx:id="maxTicksField" text="10000" prefWidth="80"/>
+    <Label text="1 - 10000" styleClass="muted"/>
+
+    <Separator orientation="VERTICAL"/>
+
+    <Label text="每交易日 tick"/>
+    <TextField fx:id="ticksPerDayField" text="300" prefWidth="70"/>
+    <Label text="1 - 10000" styleClass="muted"/>
+
+    <Separator orientation="VERTICAL"/>
+
+    <Label fx:id="stateLabel" text="空闲" styleClass="state-badge"/>
+    <Label text="TraceId:" styleClass="muted"/>
+    <Label fx:id="traceLabel" text="-" styleClass="trace-label"/>
+
+    <Separator orientation="VERTICAL"/>
+    <Label text="进度" styleClass="muted"/>
+    <ProgressBar fx:id="progressBar" prefWidth="130"/>
+    <Label fx:id="progressLabel" text="0/0" styleClass="muted"/>
+
+    <Button fx:id="logToggleButton" text="隐藏日志" onAction="#onToggleLog"/>
+</FlowPane>
